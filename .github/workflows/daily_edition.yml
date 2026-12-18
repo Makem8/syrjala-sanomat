@@ -1,0 +1,53 @@
+name: Build Daily Syrjälä Sanomat
+
+on:
+  schedule:
+    # 03:45 UTC = 05:45 EET (winter) / 06:45 EEST (summer) in Helsinki
+    - cron: "45 3 * * *"
+  workflow_dispatch: # Allows manual 1-click test run in GitHub Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies & Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser fonts-liberation fonts-dejavu-core
+          pip install -r requirements.txt
+
+      - name: Build today's 1072x1448 Cover & Clickable EPUB
+        env:
+          TZ: Europe/Helsinki
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python build_edition.py --output-dir dist
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
