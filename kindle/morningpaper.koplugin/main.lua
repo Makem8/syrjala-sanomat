@@ -16,7 +16,7 @@ local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local _ = require("gettext")
 
-local DEFAULT_BASE_URL = "https://YOUR_GITHUB_USERNAME.github.io/syrjala-sanomat"
+local DEFAULT_BASE_URL = "https://makem8.github.io/syrjala-sanomat"
 local PAPER_DIR = "/mnt/us/Newspaper"
 local EPUB_PATH = PAPER_DIR .. "/today.epub"
 local COVER_PATH = PAPER_DIR .. "/cover.png"
